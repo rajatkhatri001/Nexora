@@ -1,0 +1,27 @@
+services:
+ frontend:
+  build:
+   context: frontend/
+   dockerfile: Dockerfile
+  ports:
+   - 80:80
+   - 443:443
+  networks:
+   - crm
+
+ backend:
+  build:
+   context: backend/
+   dockerfile: Dockerfile
+  ports:
+   - 8888:8888
+  networks:
+   - crm
+
+networks:
+ crm:
+  driver: bridge
+  ipam:
+    config:
+    - subnet: 192.168.200.0/24
+      gateway: 192.168.200.1

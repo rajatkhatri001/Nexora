@@ -3,7 +3,10 @@ WORKDIR /app
 COPY package*.json ./
 RUN npm ci
 
+
 COPY . .
+ARG VITE_BACKEND_SERVER=/
+ENV VITE_BACKEND_SERVER=$VITE_BACKEND_SERVER
 RUN npm run build
 
 

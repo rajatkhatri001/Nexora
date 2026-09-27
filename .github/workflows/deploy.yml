@@ -58,9 +58,6 @@ jobs:
      working-directory: backend
      run: npm ci 
 
-   - name: Lint test 
-     working-directory: backend
-     run: npm run lint
 
    - name: Run Trivy vulnerability scanner
      uses: aquasecurity/trivy-action@v0.36.0

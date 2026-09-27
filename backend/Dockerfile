@@ -1,10 +1,12 @@
-FROM node:20-alpine  AS build
+FROM node:20-alpine  AS deps
 WORKDIR /app
 COPY package*.json ./
-RUN npm ci
+RUN npm ci --omit=dev
 
 FROM node:20-alpine 
 WORKDIR /app
-COPY --from=build /app ./
-COPY . .
-CMD ["npm", "src/server.js"]
+COPY --from=deps --chown=node:node /app/node_modules ./node_modules
+COPY  --chown=node:node . .
+USER node
+EXPOSE 8888
+CMD ["node", "src/server.js"]

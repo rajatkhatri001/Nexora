@@ -9,13 +9,12 @@ on:
    - main
 
 
-
 jobs:
  Frontend_build_test:
   runs-on: ubuntu-latest
   steps:
    - name: Checkout code
-     uses:  actions/checkout@v6
+     uses:  actions/checkout@v7
 
    - name: Setup Node
      uses: actions/setup-node@v7
@@ -37,7 +36,7 @@ jobs:
      uses: aquasecurity/trivy-action@v0.36.0
      with: 
       scan-type: 'fs'
-      scan-ref: './backend'
+      scan-ref: './frontend'
       severity: 'CRITICAL,HIGH'
       exit-code: '0'
 
@@ -47,7 +46,7 @@ jobs:
   runs-on: ubuntu-latest
   steps:
    - name: Checkout code
-     uses:  actions/checkout@v6
+     uses:  actions/checkout@v7
 
    - name: Setup Node
      uses: actions/setup-node@v7
@@ -74,7 +73,7 @@ jobs:
    runs-on: ubuntu-latest
    environment: production
    steps:
-     - uses: actions/checkout@v6
+     - uses: actions/checkout@v7
 
      - name: Setup Tag
        id: tag
@@ -93,37 +92,37 @@ jobs:
        uses: docker/build-push-action@v7
        with:
         push: false
-        context: 
-        tags:  ${{ vars.DOCKERHUB_USERNAME }}/frontend:${{steps.tag.outputs.image_tag}}
-        caches-to: type=gha,mode=max
-        caches-from: type=gha
+        context: frontend/Dockerfile
+        tags:  ${{ vars.DOCKERHUB_USERNAME }}/crm-frontend:${{steps.tag.outputs.image_tag}}
+        cache-to: type=gha,mode=max
+        cache-from: type=gha
 
      - name: Trivy Image Scan 
        uses: aquasecurity/trivy-action@v0.36.0
        with: 
           scan-type: 'image'
-          scan-ref: './backend'
+          scan-ref: '${{ vars.DOCKERHUB_USERNAME }}/crm-frontend:${{steps.tag.outputs.image_tag}}'
           severity: 'CRITICAL,HIGH'
           exit-code: '0'
 
      - name: Build
        uses: docker/build-push-action@v7
        with:
-        push: false
+        push: true
         context: frontend/Dockerfile
-        tags: ${{ vars.DOCKERHUB_USERNAME }}/frontend:${{steps.tag.outputs.image_tag}}
-        caches-from: type=gha
+        tags: ${{ vars.DOCKERHUB_USERNAME }}/crm-frontend:${{steps.tag.outputs.image_tag}}
+        cache-from: type=gha
 
  Build_Backend_Images:
-   needs: Frontend_build_test 
+   needs: Backend_build_test 
    runs-on: ubuntu-latest
    environment: production
    steps:
-     - uses: actions/checkout@v6
+     - uses: actions/checkout@v7
 
      - name: Setup Tag
        id: tag
-       run: echo "image_tag=${github_sha::8}"  >> "$GITHUB_OUTPUT"
+       run: echo "image_tag=${GITHUB_SHA::8}"  >> "$GITHUB_OUTPUT"
 
      - name: Docker Buildx Setups
        uses: docker/setup-buildx-action@v4
@@ -140,22 +139,22 @@ jobs:
        with:
         push: false
         context: backend/Dockerfile
-        tags: ${{ vars.DOCKERHUB_USERNAME }}/backend:${{steps.tag.outputs.image_tag}}
-        caches-to: type=gha,mode=max
-        caches-from: type=gha
+        tags: ${{ vars.DOCKERHUB_USERNAME }}/crm-backend:${{steps.tag.outputs.image_tag}}
+        cache-to: type=gha,mode=max
+        cache-from: type=gha
 
      - name: Trivy Image Scan 
        uses: aquasecurity/trivy-action@v0.36.0
        with: 
           scan-type: 'image'
-          scan-ref: './backend'
+          scan-ref: '${{ vars.DOCKERHUB_USERNAME }}/crm-backend:${{steps.tag.outputs.image_tag}}'
           severity: 'CRITICAL,HIGH'
           exit-code: '0'
 
      - name: Build
        uses: docker/build-push-action@v7
        with:
-        push: false
+        push: true
         context: backend/Dockerfile
-        tags: ${{ vars.DOCKERHUB_USERNAME }}/backend:${{steps.tag.outputs.image_tag}}
-        caches-from: type=gha
+        tags: ${{ vars.DOCKERHUB_USERNAME }}/crm-backend:${{steps.tag.outputs.image_tag}}
+        cache-from: type=gha

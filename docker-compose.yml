@@ -36,7 +36,7 @@ services:
    - frontend-net
    - mongodb
   healthcheck:
-    test: ["CMD-SHELL", "curl", "-f", "http://localhost:8888"]
+    test: ["CMD-SHELL", "curl -f http://localhos:8888/|| exit 1"]
     retries: 5
     timeout: 5s
     interval: 10s 

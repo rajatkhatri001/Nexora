@@ -15,13 +15,13 @@ services:
   networks:
    - frontend-net
   healthcheck:
-    test: ["cmd-SHELL", "curl", "-f", "localhost:80"]
+    test: ["CMD-SHELL", "curl", "-f", "localhost:80"]
     start_period: 15s
     interval: 5s
     retries: 3
     timeout: 5s
 
-    
+
  backend:
   build:
    context: backend/

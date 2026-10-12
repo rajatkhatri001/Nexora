@@ -15,7 +15,7 @@ services:
   networks:
    - frontend-net
   healthcheck:
-    test: ["CMD-SHELL", "curl  -o -s http://localhost:80/ || exit 1"]
+    test: ["CMD-SHELL", "curl  -o -s /dev/null  http://localhost:80/ || exit 1"]
     start_period: 15s
     interval: 5s
     retries: 3
@@ -36,7 +36,7 @@ services:
    - frontend-net
    - mongodb
   healthcheck:
-    test: ["CMD-SHELL", "curl -s -o http://localhost:8888/ || exit 1" ]
+    test: ["CMD-SHELL", "curl -s -o /dev/null http://localhost:8888/ || exit 1" ]
     retries: 5
     timeout: 5s
     interval: 10s 

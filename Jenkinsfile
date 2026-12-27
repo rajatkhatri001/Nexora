@@ -4,7 +4,7 @@ agent any
 
 environment {
   REG_USER = "rajatkhatri1538"
-  TAG = "${git rev-parse --short=8 HEAD}"
+  TAG = "${sh(script: 'git rev-parse --short=8 HEAD', returnStdout: true).trim()}"
 }
 
 
